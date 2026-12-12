@@ -53,7 +53,8 @@ struct CompactPrayerView: View {
                     HoverRing(progress: model.hover.progress)
                     Image(systemName: event.prayer.prayer.symbol)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(event.prayer.prayer.tint)
+                        .symbolRenderingMode(.hierarchical)
+                        .foregroundStyle(event.prayer.prayer.color)
                         .symbolEffect(.bounce, value: bounce)
                 }
                 .frame(width: 24)

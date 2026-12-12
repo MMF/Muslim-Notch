@@ -96,6 +96,8 @@ final class AppSettings {
     var adhanAlertEnabled: Bool { didSet { d.set(adhanAlertEnabled, forKey: K.adhanAlert) } }
     var prayerSoundEnabled: Bool { didSet { d.set(prayerSoundEnabled, forKey: K.prayerSound) } }
     var prayerUse24Hour: Bool { didSet { d.set(prayerUse24Hour, forKey: K.prayer24h) } }
+    /// Icons white, with only the current prayer in colour.
+    var prayerMinimalColors: Bool { didSet { d.set(prayerMinimalColors, forKey: K.prayerMinimal) } }
 
     var prayerParameters: PrayerParameters? {
         guard let prayerLatitude, let prayerLongitude else { return nil }
@@ -124,7 +126,7 @@ final class AppSettings {
             K.asrMethod: AsrMethod.standard.rawValue, K.highLat: HighLatitudeRule.angleBased.rawValue,
             K.adjustments: [0, 0, 0, 0, 0, 0],
             K.preAdhan: true, K.preAdhanMinutes: 15, K.adhanAlert: true,
-            K.prayerSound: false, K.prayer24h: false,
+            K.prayerSound: false, K.prayer24h: false, K.prayerMinimal: false,
         ])
         intervalMinutes = max(1, d.integer(forKey: K.interval))
         alignToClock = d.bool(forKey: K.align)
@@ -161,6 +163,7 @@ final class AppSettings {
         adhanAlertEnabled = d.bool(forKey: K.adhanAlert)
         prayerSoundEnabled = d.bool(forKey: K.prayerSound)
         prayerUse24Hour = d.bool(forKey: K.prayer24h)
+        prayerMinimalColors = d.bool(forKey: K.prayerMinimal)
     }
 
     var isPaused: Bool {
@@ -216,5 +219,6 @@ final class AppSettings {
         static let adhanAlert = "prayer.adhanAlert"
         static let prayerSound = "prayer.soundEnabled"
         static let prayer24h = "prayer.use24Hour"
+        static let prayerMinimal = "prayer.minimalColors"
     }
 }

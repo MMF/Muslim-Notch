@@ -471,6 +471,10 @@ private struct PrayerSettings: View {
                 Toggle("Show the prayer at adhan time", isOn: $s.adhanAlertEnabled)
                 Toggle("Play a soft sound with prayer alerts", isOn: $s.prayerSoundEnabled)
                 Toggle("24-hour times", isOn: $s.prayerUse24Hour)
+                Toggle(isOn: $s.prayerMinimalColors) {
+                    Text("Minimal colors")
+                    Text("Icons are white; only the current prayer shows its colour.")
+                }
                 HStack {
                     Button("Preview alert") { env.previewPrayerAlert() }
                     Button("Show prayer times") { env.showPrayerTimes() }
@@ -487,7 +491,9 @@ private struct PrayerSettings: View {
                             Label {
                                 Text("\(t.prayer.englishName) · \(t.arabicName)")
                             } icon: {
-                                Image(systemName: t.prayer.symbol).foregroundStyle(.orange)
+                                Image(systemName: t.prayer.symbol)
+                                    .symbolRenderingMode(.hierarchical)
+                                    .foregroundStyle(t.prayer.color)
                             }
                         }
                     }

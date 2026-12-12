@@ -31,21 +31,28 @@ enum Prayer: Int, CaseIterable, Identifiable, Codable {
         }
     }
 
-    /// Icon colour: orange for the horizon prayers (dawn, sunrise, sunset), yellow otherwise.
-    var tint: Color {
+    /// Follows the sky through the day: cool at dawn, bright at midday, warm at sunset,
+    /// cool again at night.
+    var color: Color {
         switch self {
-        case .fajr, .sunrise, .maghrib: .orange
-        case .dhuhr, .asr, .isha: .yellow
+        case .fajr: Color(hex: 0xA5B4FC)      // dawn lavender
+        case .sunrise: Color(hex: 0xFFC48A)   // soft peach (settings list only)
+        case .dhuhr: Color(hex: 0xFFD60A)     // bright gold
+        case .asr: Color(hex: 0xFFA94D)       // warm amber
+        case .maghrib: Color(hex: 0xFF7A6B)   // sunset coral
+        case .isha: Color(hex: 0x8B9CFF)      // moonlight indigo
         }
     }
 
+    /// Fajr is before sunrise, so it gets a hazy sun rather than a rising one,
+    /// keeping it clearly different from Maghrib's sun on the horizon.
     var symbol: String {
         switch self {
-        case .fajr: "sun.horizon.fill"
+        case .fajr: "sun.haze.fill"
         case .sunrise: "sunrise.fill"
         case .dhuhr: "sun.max.fill"
-        case .asr: "cloud.sun.fill"
-        case .maghrib: "sunset.fill"
+        case .asr: "sun.min.fill"
+        case .maghrib: "sun.horizon.fill"
         case .isha: "moon.stars.fill"
         }
     }
