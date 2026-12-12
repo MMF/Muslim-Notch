@@ -40,16 +40,6 @@ ring and bar fill up while you hover, and moving away early cancels it.
   small celebration when you reach the target (33, 99, 100 or your own). Counts reset daily.
 - Add, edit, reorder and delete azkar in Settings. Choose whether each reminder moves on to the next dhikr or always opens on the same one.
 
-### Quran, one ayah at a time
-<img src="docs/screenshots/quran-ayah.png" width="720" alt="Quran tab showing Ayat al-Kursi">
-
-- Full Uthmani text, fully offline, in the Amiri Quran font, with ornamental ayah markers (۝) in Arabic-Indic numerals.
-- The basmala is shown as a header. The text always stays at the font size you chose; for long ayahs
-  the panel grows taller to fit, up to 80% of the screen height, beyond which the ayah scrolls.
-- Surah picker and jump-to-ayah. It remembers where you stopped, so each reminder continues from there.
-
-<img src="docs/screenshots/quran.png" width="720" alt="Quran tab: start of Surah Ya-Sin with the basmala header">
-
 ### Prayer times
 <img src="docs/screenshots/prayer-times.png" width="720" alt="Prayer times tab">
 
