@@ -1,0 +1,91 @@
+#if DEBUG
+import AppKit
+import SwiftUI
+
+/// Debug-only: `MuslimNotch --render-snapshots <dir>` renders every overlay state to PNG
+/// (no Screen Recording permission needed), then quits. Used to check layout and fonts,
+/// and to produce the README screenshots. Settings it touches are restored afterwards.
+enum DebugSnapshots {
+    /// AppKit-backed controls (pop-up menus) cannot be drawn by ImageRenderer; views
+    /// show a plain stand-in while this is true.
+    static var isRendering = false
+
+    static func runIfRequested(env: AppEnvironment) {
+        let args = CommandLine.arguments
+        guard let i = args.firstIndex(of: "--render-snapshots"), args.count > i + 1 else { return }
+        let dir = URL(fileURLWithPath: args[i + 1])
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        isRendering = true
+
+        let s = env.settings
+        let saved = (s.prayerLatitude, s.prayerLongitude, s.prayerLocationName, s.calculationMethod)
+        let savedQuran = (env.quran.surahNumber, env.quran.ayahNumber)
+        env.prayer.setLocation(latitude: 30.0444, longitude: 31.2357, name: "القاهرة")
+        s.calculationMethod = .egyptian
+
+        let model = env.notchModel
+        let notched = NotchLayout(hasNotch: true, notchSize: CGSize(width: 185, height: 32))
+        model.layout = notched
+        env.quran.loadIfNeeded()
+
+        func prayerLayout() -> NotchLayout { var l = notched; l.wing = NotchLayout.prayerWing; return l }
+        let next = env.prayer.next(after: Date())!
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            let shots: [(String, () -> Void)] = [
+                ("reminder", { model.compactContent = .azkar; model.state = .reminder }),
+                ("azkar", { model.state = .expanded; model.selectedTab = .azkar }),
+                ("quran", { model.selectedTab = .quran; env.quran.go(surah: 36, ayah: 1) }),
+                ("quran-ayah", { env.quran.go(surah: 2, ayah: 255) }),
+                ("prayer-times", { model.selectedTab = .prayer }),
+                ("prayer-soon", {
+                    model.layout = prayerLayout()
+                    model.compactContent = .prayer(PrayerEvent(kind: .before, prayer: PrayerTime(prayer: next.prayer, date: Date().addingTimeInterval(14 * 60 + 32)), fireDate: Date()))
+                    model.state = .reminder
+                }),
+                ("prayer-adhan", {
+                    model.compactContent = .prayer(PrayerEvent(kind: .adhan, prayer: next, fireDate: next.date))
+                }),
+                ("no-notch", {
+                    model.layout = NotchLayout(hasNotch: false, notchSize: CGSize(width: 28, height: 24))
+                    model.compactContent = .azkar
+                }),
+            ]
+            render(shots, index: 0, model: model, dir: dir) {
+                s.prayerLatitude = saved.0
+                s.prayerLongitude = saved.1
+                s.prayerLocationName = saved.2
+                s.calculationMethod = saved.3
+                env.quran.go(surah: savedQuran.0, ayah: savedQuran.1)
+                NSApp.terminate(nil)
+            }
+        }
+    }
+
+    private static func render(_ shots: [(String, () -> Void)], index: Int, model: NotchViewModel,
+                               dir: URL, done: @escaping () -> Void) {
+        guard index < shots.count else { return done() }
+        shots[index].1()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            let compact = model.state == .reminder
+            let canvas = model.layout.canvasSize
+            let view = ZStack(alignment: .top) {
+                // Stand-in for a desktop wallpaper and menu bar.
+                LinearGradient(colors: [Color(red: 0.22, green: 0.20, blue: 0.36), Color(red: 0.12, green: 0.24, blue: 0.33)],
+                               startPoint: .topLeading, endPoint: .bottomTrailing)
+                Rectangle().fill(.black.opacity(0.18)).frame(height: model.layout.notchSize.height)
+                NotchRootView(model: model)
+            }
+            .frame(width: canvas.width + 80, height: compact ? 90 : canvas.height + 20, alignment: .top)
+            .clipped()
+            let renderer = ImageRenderer(content: view)
+            renderer.scale = 2
+            if let image = renderer.nsImage, let tiff = image.tiffRepresentation,
+               let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
+                try? png.write(to: dir.appendingPathComponent(shots[index].0 + ".png"))
+            }
+            render(shots, index: index + 1, model: model, dir: dir, done: done)
+        }
+    }
+}
+#endif
