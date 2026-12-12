@@ -91,7 +91,6 @@ final class AppSettings {
     var highLatitudeRule: HighLatitudeRule { didSet { d.set(highLatitudeRule.rawValue, forKey: K.highLat) } }
     /// Minutes added per prayer, indexed by `Prayer.rawValue`.
     var prayerAdjustments: [Int] { didSet { d.set(prayerAdjustments, forKey: K.adjustments) } }
-    var hijriOffsetDays: Int { didSet { d.set(hijriOffsetDays, forKey: K.hijriOffset) } }
     var preAdhanAlertEnabled: Bool { didSet { d.set(preAdhanAlertEnabled, forKey: K.preAdhan) } }
     var preAdhanMinutes: Int { didSet { d.set(preAdhanMinutes, forKey: K.preAdhanMinutes) } }
     var adhanAlertEnabled: Bool { didSet { d.set(adhanAlertEnabled, forKey: K.adhanAlert) } }
@@ -123,7 +122,7 @@ final class AppSettings {
             K.quranFont: 26.0, K.ayahNumbers: true,
             K.prayerPlace: "", K.calcMethod: CalculationMethod.muslimWorldLeague.rawValue,
             K.asrMethod: AsrMethod.standard.rawValue, K.highLat: HighLatitudeRule.angleBased.rawValue,
-            K.adjustments: [0, 0, 0, 0, 0, 0], K.hijriOffset: 0,
+            K.adjustments: [0, 0, 0, 0, 0, 0],
             K.preAdhan: true, K.preAdhanMinutes: 15, K.adhanAlert: true,
             K.prayerSound: false, K.prayer24h: false,
         ])
@@ -157,7 +156,6 @@ final class AppSettings {
         highLatitudeRule = HighLatitudeRule(rawValue: d.string(forKey: K.highLat) ?? "") ?? .angleBased
         let adj = (d.array(forKey: K.adjustments) as? [Int]) ?? []
         prayerAdjustments = adj.count == 6 ? adj : [0, 0, 0, 0, 0, 0]
-        hijriOffsetDays = d.integer(forKey: K.hijriOffset)
         preAdhanAlertEnabled = d.bool(forKey: K.preAdhan)
         preAdhanMinutes = max(1, d.integer(forKey: K.preAdhanMinutes))
         adhanAlertEnabled = d.bool(forKey: K.adhanAlert)
@@ -213,7 +211,6 @@ final class AppSettings {
         static let asrMethod = "prayer.asrMethod"
         static let highLat = "prayer.highLatitudeRule"
         static let adjustments = "prayer.adjustments"
-        static let hijriOffset = "prayer.hijriOffsetDays"
         static let preAdhan = "prayer.preAdhanAlert"
         static let preAdhanMinutes = "prayer.preAdhanMinutes"
         static let adhanAlert = "prayer.adhanAlert"

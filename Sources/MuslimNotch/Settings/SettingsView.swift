@@ -455,13 +455,6 @@ private struct PrayerSettings: View {
                         }
                     }
                 }
-                Stepper(value: $s.hijriOffsetDays, in: -2...2) {
-                    HStack {
-                        Text("Hijri date adjustment")
-                        Spacer()
-                        Text(store.hijriString(Date())).foregroundStyle(.secondary)
-                    }
-                }
             }
 
             Section("Notch alerts") {

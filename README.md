@@ -39,8 +39,8 @@ ring and bar fill up while you hover, and moving away early cancels it.
 ### Prayer times
 <img src="docs/screenshots/prayer-times.png" width="720" alt="Prayer times tab">
 
-- Everything is in Arabic: the next prayer, a **live countdown to the adhan**, the Hijri date (Umm al-Qura) and sunrise.
-- The sun's path through the day, and the five prayers with an icon for each. Jumu'ah is shown on Fridays.
+- Plain black and white, in Arabic: the next prayer with a **live countdown to its adhan**, then the five prayers,
+  each with its own icon. The next prayer is outlined, past ones are dimmed, and Jumu'ah is shown on Fridays.
 - Calculated offline with standard astronomical formulas: 14 calculation methods, Shafi'i / Hanafi Asr,
   high-latitude rules and per-prayer minute adjustments. In testing it matched
   [Aladhan](https://aladhan.com) to within a minute in Cairo, Makkah, London, Oslo and New York.

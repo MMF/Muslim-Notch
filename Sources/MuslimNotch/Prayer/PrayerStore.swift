@@ -10,7 +10,7 @@ struct PrayerTime: Identifiable, Equatable {
     var arabicName: String { prayer.arabicName(on: date) }
 }
 
-/// Today's prayer times, Arabic formatting, the Hijri date, and one-shot location detection.
+/// Today's prayer times, Arabic formatting, and one-shot location detection.
 @Observable
 final class PrayerStore: NSObject, CLLocationManagerDelegate {
     let settings: AppSettings
@@ -82,16 +82,6 @@ final class PrayerStore: NSObject, CLLocationManagerDelegate {
         if h == 0 { return mm }
         let hh = "\(ArabicNumerals.string(h)) س"
         return m == 0 ? hh : "\(hh) \(mm)"
-    }
-
-    /// "٣ رجب ١٤٤٨ هـ" using Umm al-Qura, shifted by the user's Hijri adjustment.
-    func hijriString(_ date: Date) -> String {
-        let shifted = Calendar.current.date(byAdding: .day, value: settings.hijriOffsetDays, to: date) ?? date
-        let f = DateFormatter()
-        f.calendar = Calendar(identifier: .islamicUmmAlQura)
-        f.locale = Self.arabic
-        f.dateFormat = "d MMMM y"
-        return f.string(from: shifted) + " هـ"
     }
 
     // MARK: Location
