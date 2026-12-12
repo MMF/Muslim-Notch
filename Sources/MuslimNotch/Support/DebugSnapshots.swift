@@ -35,7 +35,7 @@ enum DebugSnapshots {
     /// show a plain stand-in while this is true.
     static var isRendering = false
     private static var hostWindow: NSWindow?
-    fileprivate static var fixedNow: Date?
+    static var fixedNow: Date?
 
     static func runIfRequested(env: AppEnvironment) {
         let args = CommandLine.arguments
@@ -73,8 +73,7 @@ enum DebugSnapshots {
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             let shots: [(String, () -> Void)] = [
-                ("reminder", { model.compactContent = .azkar; model.state = .reminder }),
-                ("azkar", { model.state = .expanded; model.selectedTab = .azkar }),
+                ("azkar", { model.compactContent = .azkar; model.state = .expanded; model.selectedTab = .azkar }),
                 ("quran", { model.layout.extraHeight = 0; model.selectedTab = .quran; env.quran.go(surah: 36, ayah: 1) }),
                 ("quran-ayah", { model.layout.extraHeight = 0; env.quran.go(surah: 2, ayah: 255) }),
                 ("prayer-times", {

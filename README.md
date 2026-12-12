@@ -6,7 +6,7 @@ prayer times with Arabic alerts before each adhan. It never steals focus, never 
 unless you ask it to, and never opens anything on its own.
 
 <p align="center">
-  <img src="docs/screenshots/reminder.png" width="720" alt="Dhikr reminder growing out of the notch: tasbeeh on the left, Mushaf on the right">
+  <img src="docs/screenshots/reminder.gif" width="720" alt="Animated demo: the reminder grows out of the notch, the pointer hovers on it for two seconds while a ring fills, the panel opens on Azkar, then the Quran and prayer tabs are selected, and the panel collapses back into the notch">
 </p>
 
 ## Features
@@ -113,6 +113,8 @@ Look for the ☾ icon in the menu bar. Then:
 
 Testing aids:
 - `open "build/Muslim Notch.app" --args --show-now` shows a reminder at launch, and `--show-prayer-alert` shows a prayer alert.
+- In debug builds, `--render-demo <dir>` writes the frames of the animated demo at the top of this page. Encode them with:
+  `ffmpeg -framerate 20 -i <dir>/f%04d.png -vf "split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" -loop 0 docs/screenshots/reminder.gif`
 - In debug builds, `"build/Muslim Notch.app/Contents/MacOS/MuslimNotch" --render-snapshots <dir>` renders
   every notch state to PNG. The screenshots above were made this way, from the app's own SwiftUI views.
 

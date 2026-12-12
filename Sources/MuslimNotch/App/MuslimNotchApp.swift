@@ -34,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         env.start()
         #if DEBUG
         DebugSnapshots.runIfRequested(env: env)
+        DebugDemo.runIfRequested(env: env)
         #endif
         // Testing aid: `open "Muslim Notch.app" --args --show-now` shows a reminder at launch.
         if CommandLine.arguments.contains("--show-now") {

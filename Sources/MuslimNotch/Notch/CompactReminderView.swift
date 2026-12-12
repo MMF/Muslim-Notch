@@ -12,55 +12,15 @@ struct CompactReminderView: View {
     @State private var halo = false
 
     var body: some View {
-        let layout = model.layout
-        let wing = layout.wing
         let still = model.reduceMotion
-
-        HStack(spacing: 0) {
-            // Left wing: tasbeeh, with the hover-intent ring around it.
-            ZStack {
-                HoverRing(progress: model.hover.progress)
-                TasbeehGlyph(phase: beadPhase)
-                    .frame(width: 16, height: 20)
-            }
-            .frame(width: wing)
-            .scaleEffect(appeared || still ? 1 : 0.2)
-            .rotationEffect(.degrees(appeared || still ? 0 : -120))
-            .offset(x: appeared || still ? 0 : 18)      // slides out from the notch
-            .opacity(appeared ? 1 : 0)
-
-            Color.clear.frame(width: layout.notchSize.width)
-
-            // Right wing: Mushaf.
-            ZStack {
-                Circle()
-                    .fill(Theme.gold.opacity(0.22))
-                    .frame(width: 22, height: 22)
-                    .scaleEffect(halo ? 1.5 : 0.6)
-                    .opacity(halo ? 0 : 1)
-                // The pages open out from the spine as it appears.
-                MushafGlyph(open: appeared || still ? 1 : 0.05)
-                    .frame(width: 22, height: 19)
-            }
-            .frame(width: wing)
-            .scaleEffect(appeared || still ? 1 : 0.2)
-            .offset(x: appeared || still ? 0 : -18)
-            .opacity(appeared ? 1 : 0)
-        }
-        .padding(.horizontal, NotchLayout.ear)
-        .frame(maxHeight: .infinity)
-        .background(alignment: .bottom) {
-            // Thin linear hover progress along the bottom edge, in addition to the ring.
-            GeometryReader { geo in
-                Capsule()
-                    .fill(Theme.mint.opacity(0.85))
-                    .frame(width: max(0, (geo.size.width - 40) * model.hover.progress), height: 2)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, 1)
-                    .opacity(model.hover.progress > 0 ? 1 : 0)
-            }
-        }
-        .shadow(color: Theme.mint.opacity(0.55 * glow), radius: 10)
+        CompactReminderContent(
+            layout: model.layout,
+            motion: appeared || still ? 1 : 0,
+            visibility: appeared ? 1 : 0,
+            beadPhase: beadPhase,
+            glow: glow,
+            halo: halo ? 1 : 0,
+            hoverProgress: model.hover.progress)
         .onAppear(perform: entrance)
         .onChange(of: model.showToken) {
             // Shown again while already visible: replay from the start.
@@ -93,6 +53,68 @@ struct CompactReminderView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
             withAnimation(.easeInOut(duration: 1.4)) { glow = 0 }
         }
+    }
+}
+
+/// The pill's content, drawn purely from animation values (0 → 1), so the live view
+/// and the README demo renderer share exactly the same drawing.
+struct CompactReminderContent: View {
+    let layout: NotchLayout
+    /// Icons springing out from behind the notch (may overshoot 1 with the spring).
+    var motion: Double
+    var visibility: Double
+    var beadPhase: Double
+    var glow: Double
+    var halo: Double
+    var hoverProgress: Double
+
+    var body: some View {
+        let wing = layout.wing
+        HStack(spacing: 0) {
+            // Left wing: tasbeeh, with the hover-intent ring around it.
+            ZStack {
+                HoverRing(progress: hoverProgress)
+                TasbeehGlyph(phase: beadPhase)
+                    .frame(width: 16, height: 20)
+            }
+            .frame(width: wing)
+            .scaleEffect(0.2 + 0.8 * motion)
+            .rotationEffect(.degrees(-120 * (1 - motion)))
+            .offset(x: 18 * (1 - motion))      // slides out from the notch
+            .opacity(visibility)
+
+            Color.clear.frame(width: layout.notchSize.width)
+
+            // Right wing: Mushaf.
+            ZStack {
+                Circle()
+                    .fill(Theme.gold.opacity(0.22))
+                    .frame(width: 22, height: 22)
+                    .scaleEffect(0.6 + 0.9 * halo)
+                    .opacity(1 - halo)
+                // The pages open out from the spine as it appears.
+                MushafGlyph(open: 0.05 + 0.95 * motion)
+                    .frame(width: 22, height: 19)
+            }
+            .frame(width: wing)
+            .scaleEffect(0.2 + 0.8 * motion)
+            .offset(x: -18 * (1 - motion))
+            .opacity(visibility)
+        }
+        .padding(.horizontal, NotchLayout.ear)
+        .frame(maxHeight: .infinity)
+        .background(alignment: .bottom) {
+            // Thin linear hover progress along the bottom edge, in addition to the ring.
+            GeometryReader { geo in
+                Capsule()
+                    .fill(Theme.mint.opacity(0.85))
+                    .frame(width: max(0, (geo.size.width - 40) * hoverProgress), height: 2)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, 1)
+                    .opacity(hoverProgress > 0 ? 1 : 0)
+            }
+        }
+        .shadow(color: Theme.mint.opacity(0.55 * glow), radius: 10)
     }
 }
 
