@@ -2,6 +2,15 @@ import AppKit
 import SwiftUI
 
 extension DebugSnapshots {
+    /// Debug snapshots render the prayer tab at a fixed time of day; nil in release builds.
+    static var nowOverride: Date? {
+        #if DEBUG
+        fixedNow
+        #else
+        nil
+        #endif
+    }
+
     /// Always false in release builds.
     static var isRenderingSnapshot: Bool {
         #if DEBUG
@@ -26,6 +35,7 @@ enum DebugSnapshots {
     /// show a plain stand-in while this is true.
     static var isRendering = false
     private static var hostWindow: NSWindow?
+    fileprivate static var fixedNow: Date?
 
     static func runIfRequested(env: AppEnvironment) {
         let args = CommandLine.arguments
@@ -67,8 +77,18 @@ enum DebugSnapshots {
                 ("azkar", { model.state = .expanded; model.selectedTab = .azkar }),
                 ("quran", { model.layout.extraHeight = 0; model.selectedTab = .quran; env.quran.go(surah: 36, ayah: 1) }),
                 ("quran-ayah", { model.layout.extraHeight = 0; env.quran.go(surah: 2, ayah: 255) }),
-                ("prayer-times", { model.layout.extraHeight = 0; model.selectedTab = .prayer }),
+                ("prayer-times", {
+                    // Mid-afternoon, so the screenshot shows a daytime highlight and a part-filled bar.
+                    let today = env.prayer.fivePrayers(Date())
+                    if let dhuhr = today.first(where: { $0.prayer == .dhuhr })?.date,
+                       let asr = today.first(where: { $0.prayer == .asr })?.date {
+                        fixedNow = dhuhr.addingTimeInterval(asr.timeIntervalSince(dhuhr) * 0.6)
+                    }
+                    model.layout.extraHeight = 0
+                    model.selectedTab = .prayer
+                }),
                 ("prayer-soon", {
+                    fixedNow = nil
                     model.layout = prayerLayout()
                     model.compactContent = .prayer(PrayerEvent(kind: .before, prayer: PrayerTime(prayer: next.prayer, date: Date().addingTimeInterval(14 * 60 + 32)), fireDate: Date()))
                     model.state = .reminder

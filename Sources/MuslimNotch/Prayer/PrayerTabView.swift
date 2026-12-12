@@ -11,7 +11,7 @@ struct PrayerTabView: View {
             if store.hasLocation {
                 // Re-evaluated once a second, only while this tab is on screen.
                 TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                    PrayerTimesView(store: store, now: ctx.date)
+                    PrayerTimesView(store: store, now: DebugSnapshots.nowOverride ?? ctx.date)
                 }
             } else {
                 NoLocationView(model: model)
