@@ -9,6 +9,19 @@ unless you ask it to, and never opens anything on its own.
   <img src="docs/screenshots/reminder.gif" width="720" alt="Animated demo: the reminder grows out of the notch, the pointer hovers on it for two seconds while a ring fills, the panel opens on Azkar, then the Quran and prayer tabs are selected, and the panel collapses back into the notch">
 </p>
 
+## Download
+
+**[Download Muslim Notch for Mac (.dmg)](https://github.com/MMF/Muslim-Notch/releases/latest/download/Muslim-Notch.dmg)**
+— macOS 14 Sonoma or later, Apple Silicon and Intel. Free, about 3 MB.
+
+1. Open the downloaded file and drag **Muslim Notch** onto **Applications**.
+2. Open it from Applications. The app is not notarized by Apple yet, so the first time macOS
+   says it can't verify it: open **System Settings → Privacy & Security**, scroll down and click
+   **Open Anyway**. You only need to do this once.
+3. Look for the ☾ icon in the menu bar, then set your location in **Settings → Prayer**.
+
+All versions are listed on the [Releases](https://github.com/MMF/Muslim-Notch/releases) page.
+
 ## Features
 
 ### A reminder that grows out of the notch
@@ -72,7 +85,7 @@ You can choose which display to use.
 - Close to zero CPU when idle: no polling, just one timer set for the next reminder, rescheduled after sleep and wake.
 - Supports Reduce Motion (simple fades instead of springs) and VoiceOver labels.
 
-## Install
+## Build from source
 
 Requirements: macOS 14 Sonoma or later. Building needs Swift 5.9+; the Xcode Command Line Tools are enough.
 
@@ -88,6 +101,7 @@ Other options:
 ./build.sh              # release build -> build/Muslim Notch.app
 ./build.sh --run        # build and launch from build/
 ./build.sh --debug      # debug build
+./build.sh --dmg        # also package build/Muslim-Notch.dmg (what the Releases page offers)
 ```
 
 Look for the ☾ icon in the menu bar. Then:
