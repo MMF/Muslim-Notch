@@ -74,6 +74,7 @@ private struct PrayerColumn: View {
         VStack(spacing: 3) {
             Image(systemName: time.prayer.symbol)
                 .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(time.prayer.tint)
                 .frame(height: 22)
             Text(time.arabicName)
                 .font(FontRegistry.azkar(size: 14, bold: isNext))

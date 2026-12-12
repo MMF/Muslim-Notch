@@ -42,6 +42,9 @@ struct NotchRootView: View {
             }
         }
         .frame(width: layout.canvasSize.width, height: layout.canvasSize.height, alignment: .top)
+        // The hosting view can briefly be taller than the canvas while the panel height
+        // changes; keep the island pinned to the top.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         // The island is always black to blend with the hardware, in light and dark mode.
         .environment(\.colorScheme, .dark)
     }

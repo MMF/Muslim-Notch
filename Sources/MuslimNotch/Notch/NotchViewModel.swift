@@ -44,6 +44,8 @@ final class NotchViewModel {
     @ObservationIgnored var requestClose: () -> Void = {}
     @ObservationIgnored var requestKeyboard: (Bool) -> Void = { _ in }
     @ObservationIgnored var openSettings: () -> Void = {}
+    /// Asks the window controller for this much extra panel height (Quran tab).
+    @ObservationIgnored var requestExtraHeight: (CGFloat) -> Void = { _ in }
 
     init(settings: AppSettings, azkar: AzkarStore, quran: QuranStore, prayer: PrayerStore) {
         self.settings = settings
@@ -95,6 +97,7 @@ final class NotchViewModel {
         let order: [PanelTab] = [.azkar, .quran, .prayer]
         stepDirection = (order.firstIndex(of: tab) ?? 0) > (order.firstIndex(of: selectedTab) ?? 0) ? 1 : -1
         withAnimation(pageAnimation) { selectedTab = tab }
+        if tab != .quran { requestExtraHeight(0) }
         if tab == .quran { quran.loadIfNeeded() }
     }
 }

@@ -26,7 +26,8 @@ struct QuranTabView: View {
     private var reader: some View {
         VStack(spacing: 4) {
             header
-            ZStack {
+            // Fixed font size; the panel grows taller to fit long ayahs (see AyahArea).
+            AyahArea(model: model) {
                 if let surah = quran.currentSurah, let ayah = quran.currentAyah {
                     VStack(spacing: 2) {
                         if ayah.basmala {
@@ -41,7 +42,6 @@ struct QuranTabView: View {
                     .transition(PageTransition.make(model))
                 }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             PagerControls(model: model) {
                 if let surah = quran.currentSurah {
@@ -145,8 +145,7 @@ struct QuranTabView: View {
     }
 }
 
-/// One ayah, RTL, never clipped: tries progressively smaller sizes, and only if even
-/// the smallest does not fit falls back to scrolling inside the panel.
+/// One ayah, RTL, always at the font size chosen in Settings.
 private struct AyahText: View {
     let model: NotchViewModel
     let text: String
@@ -155,19 +154,8 @@ private struct AyahText: View {
     let showNumber: Bool
 
     var body: some View {
-        ViewThatFits(in: .vertical) {
-            styled(fontSize)
-            styled(fontSize * 0.86)
-            styled(fontSize * 0.74)
-            styled(fontSize * 0.64)
-            styled(fontSize * 0.56)
-            ScrollView(.vertical, showsIndicators: false) {
-                styled(fontSize * 0.6).padding(.vertical, 4)
-            }
-            .onAppear { model.innerScrollActive = true }
-            .onDisappear { model.innerScrollActive = false }
-        }
-        .accessibilityElement(children: .ignore)
+        styled(fontSize)
+            .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
         .accessibilityValue("Ayah \(number)")
     }
@@ -187,6 +175,71 @@ private struct AyahText: View {
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 4)
     }
+}
+
+/// Hosts the ayah at its natural height and asks the panel to grow (or shrink back to its
+/// minimum) so the whole ayah fits. The content sits in a ScrollView that only scrolls
+/// when the panel has reached its maximum height.
+private struct AyahArea<Content: View>: View {
+    let model: NotchViewModel
+    @ViewBuilder var content: Content
+    @State private var containerHeight: CGFloat = 0
+    @State private var contentHeight: CGFloat = 0
+    /// The panel's extra height at the moment `containerHeight` was measured, so the two
+    /// are always consistent (a stale pair would over-request and make the panel jump).
+    @State private var extraAtMeasure: CGFloat = 0
+
+    var body: some View {
+        let overflows = contentHeight > containerHeight + 1
+        let inner = ZStack { content }
+            .background(GeometryReader { g in
+                Color.clear.preference(key: AyahHeightKey.self, value: g.size.height)
+            })
+            // Centred vertically while it fits.
+            .frame(maxWidth: .infinity, minHeight: containerHeight)
+        Group {
+            if DebugSnapshots.isRenderingSnapshot {
+                inner.frame(maxHeight: .infinity, alignment: .top)   // ImageRenderer can't draw ScrollView
+            } else {
+                ScrollView(.vertical, showsIndicators: overflows) { inner }
+                    .scrollDisabled(!overflows)
+            }
+        }
+        .background(GeometryReader { g in
+            Color.clear
+                .onAppear { measured(g.size.height) }
+                .onChange(of: g.size.height) { measured(g.size.height) }
+        })
+        .onPreferenceChange(AyahHeightKey.self) { h in
+            contentHeight = h
+            report()
+        }
+        .onChange(of: overflows) { model.innerScrollActive = overflows }
+        .onDisappear {
+            model.innerScrollActive = false
+            model.requestExtraHeight(0)
+        }
+    }
+
+    /// Extra panel height needed beyond the minimum: whatever the content lacks now,
+    /// on top of the extra already granted. Converges in one step.
+    private func measured(_ height: CGFloat) {
+        containerHeight = height
+        extraAtMeasure = model.layout.extraHeight
+        report()
+    }
+
+    private func report() {
+        guard containerHeight > 0, contentHeight > 0 else { return }
+        let wanted = extraAtMeasure + (contentHeight - containerHeight)
+        model.requestExtraHeight(max(0, wanted.rounded(.up)))
+    }
+}
+
+private struct AyahHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    // During a page transition both ayahs are present: size for the larger.
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 /// Debug snapshots only: replaces the AppKit-backed pop-up menu, which ImageRenderer

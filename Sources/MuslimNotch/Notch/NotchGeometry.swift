@@ -18,12 +18,14 @@ struct NotchLayout: Equatable {
     var notchSize: CGSize
     /// Width of each wing of the reminder pill (depends on what it shows).
     var wing: CGFloat = NotchLayout.azkarWing
+    /// Added to the expanded panel's minimum height so a long ayah fits.
+    var extraHeight: CGFloat = 0
 
     var idleSize: CGSize { CGSize(width: notchSize.width + 2 * Self.ear, height: notchSize.height) }
     var compactSize: CGSize { CGSize(width: notchSize.width + 2 * wing + 2 * Self.ear, height: notchSize.height) }
     var expandedSize: CGSize {
         CGSize(width: max(Self.expandedBody.width, notchSize.width + 140) + 2 * Self.ear,
-               height: notchSize.height + Self.expandedBody.height)
+               height: notchSize.height + Self.expandedBody.height + extraHeight)
     }
     /// Fixed-size SwiftUI canvas: big enough for the largest state plus shadow room.
     var canvasSize: CGSize {

@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 /// The five daily prayers plus sunrise (shown for reference, never alerted).
 enum Prayer: Int, CaseIterable, Identifiable, Codable {
@@ -27,6 +28,14 @@ enum Prayer: Int, CaseIterable, Identifiable, Codable {
         case .asr: "Asr"
         case .maghrib: "Maghrib"
         case .isha: "Isha"
+        }
+    }
+
+    /// Icon colour: orange for the horizon prayers (dawn, sunrise, sunset), yellow otherwise.
+    var tint: Color {
+        switch self {
+        case .fajr, .sunrise, .maghrib: .orange
+        case .dhuhr, .asr, .isha: .yellow
         }
     }
 

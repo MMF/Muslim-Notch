@@ -49,6 +49,7 @@ final class NotchWindowController {
         model.requestExpand = { [weak self] in self?.expand() }
         model.requestClose = { [weak self] in self?.close() }
         model.requestKeyboard = { [weak self] in self?.setKeyboard($0) }
+        model.requestExtraHeight = { [weak self] in self?.setExtraHeight($0) }
 
         NotificationCenter.default.addObserver(
             forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
@@ -186,6 +187,29 @@ final class NotchWindowController {
         hostingView.frame = CGRect(x: canvas.minX - frame.minX, y: canvas.minY - frame.minY,
                                    width: canvas.width, height: canvas.height)
         panel.setFrame(frame, display: true)
+    }
+
+    /// Grows or shrinks the expanded panel so a long ayah fits, capped at ~80% of the
+    /// screen height (beyond that the ayah scrolls inside the panel). The window grows
+    /// before the spring animation and shrinks after it, so nothing is ever clipped.
+    private func setExtraHeight(_ requested: CGFloat) {
+        guard var geo = geometry, model.state == .expanded else { return }
+        let base = geo.layout.expandedSize.height - geo.layout.extraHeight
+        let maxExtra = max(0, geo.screen.frame.height * 0.8 - base)
+        let extra = min(max(0, requested), maxExtra)
+        guard abs(extra - geo.layout.extraHeight) > 0.5 else { return }
+        let growing = extra > geo.layout.extraHeight
+        geo.layout.extraHeight = extra
+        geometry = geo
+        if growing { setWindowFrame(geo.expandedWindowFrame) }
+        withAnimation(model.morphAnimation) { model.layout = geo.layout }
+        if !growing {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                guard let self, let g = self.geometry, self.model.state == .expanded,
+                      g.layout.extraHeight == extra else { return }
+                self.setWindowFrame(g.expandedWindowFrame)
+            }
+        }
     }
 
     private func screensChanged() {
