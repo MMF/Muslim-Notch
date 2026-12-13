@@ -2,7 +2,8 @@
 
 A small, native macOS menu-bar app that lives in the MacBook notch. Every hour (or at the
 interval you choose) a quiet reminder grows out of the notch to remember Allah, and it shows
-prayer times with Arabic alerts before each adhan. It never steals focus, never makes a sound
+prayer times with Arabic alerts before each adhan. Desktop widgets keep azkar and the next
+prayer in view. It never steals focus, never makes a sound
 unless you ask it to, and never opens anything on its own.
 
 <p align="center">
@@ -68,6 +69,18 @@ At the adhan it shows the prayer that has come in:
 
 Hovering over either alert opens the prayer times.
 
+### Desktop widgets
+<img src="docs/screenshots/widgets.png" width="720" alt="Azkar and prayer times widgets in small and medium sizes">
+
+- **Prayer Times** (small, medium): the next prayer with a live countdown to its adhan and a bar
+  showing the time since the last one. The medium size adds the day's five prayers, with the next one outlined.
+- **Azkar** (small, medium, large): a dhikr from your own list that changes every half hour,
+  with today's tasbeeh count.
+- Both follow your settings (location, calculation method, your azkar list) and update when you change them.
+  Click a widget to open that tab in the notch.
+- To add them, right-click the desktop, choose **Edit Widgets…** and search for **Muslim Notch**.
+  You can also add them to Notification Center.
+
 ### Works on any Mac
 On Macs and external displays without a notch, it shows a small pill at the top centre of the screen.
 You can choose which display to use.
@@ -104,12 +117,16 @@ Look for the ☾ icon in the menu bar. Then:
 1. Open **Settings → Prayer** and choose **Detect My Location** or a city.
 2. Use **Show Reminder Now** (⌘R) to see a reminder straight away, and **Show Prayer Times** (⌘P).
 3. Turn on **Launch at login** in **Settings → General**. This works best when the app is installed in /Applications.
+4. Add the widgets: right-click the desktop, choose **Edit Widgets…** and search for **Muslim Notch**.
+   `--install` clears the widget gallery's cached previews, so it shows your latest build.
 
 > With only the Command Line Tools installed, `build.sh` compiles against the macOS 26 SDK they
 > include, because the macOS 27 SDK's SwiftUI macros ship with Xcode. With Xcode you can also
 > `open Package.swift`.
 
 ## How it works
+
+Paths are in `Sources/MuslimNotch/` unless they say otherwise.
 
 | Area | Files |
 | --- | --- |
@@ -120,6 +137,14 @@ Look for the ☾ icon in the menu bar. Then:
 | Quran store and tab | `Quran/` |
 | Prayer calculation, alerts scheduler, tab and notch alert | `Prayer/` |
 | Settings model and window | `Settings/` |
+| Desktop widgets refresh, `muslimnotch://` links | `App/WidgetRefresher.swift`, `App/AppEnvironment.swift` |
+| Prayer-time maths and azkar model, shared with the widgets | `Sources/MuslimNotchCore/` |
+| Widget extension (`Contents/PlugIns/MuslimNotchWidgets.appex`) | `Sources/MuslimNotchWidgets/` |
+
+The widget extension is sandboxed and reads the app's preferences through a read-only
+exception in `Resources/Widgets/Widgets.entitlements`, so it needs no developer team or app
+group. `build.sh` links it with Foundation's extension entry point (`_NSExtensionMain`) and
+signs it before the app.
 
 Testing aids:
 - `open "build/Muslim Notch.app" --args --show-now` shows a reminder at launch, and `--show-prayer-alert` shows a prayer alert.

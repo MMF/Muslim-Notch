@@ -38,13 +38,19 @@ if [[ $CONFIG == release ]]; then
   mkdir -p $UNI
   for ARCH in arm64 x86_64; do
     swift build -c release --triple $ARCH-apple-macosx14.0
-    cp "$(swift build -c release --triple $ARCH-apple-macosx14.0 --show-bin-path)/MuslimNotch" "$UNI/MuslimNotch-$ARCH"
+    OUT="$(swift build -c release --triple $ARCH-apple-macosx14.0 --show-bin-path)"
+    cp "$OUT/MuslimNotch" "$UNI/MuslimNotch-$ARCH"
+    cp "$OUT/MuslimNotchWidgets" "$UNI/MuslimNotchWidgets-$ARCH"
   done
-  lipo -create -output "$UNI/MuslimNotch" "$UNI/MuslimNotch-arm64" "$UNI/MuslimNotch-x86_64"
+  for EXE in MuslimNotch MuslimNotchWidgets; do
+    lipo -create -output "$UNI/$EXE" "$UNI/$EXE-arm64" "$UNI/$EXE-x86_64"
+  done
   BIN="$UNI/MuslimNotch"
+  WIDGET_BIN="$UNI/MuslimNotchWidgets"
 else
   swift build -c $CONFIG
   BIN="$(swift build -c $CONFIG --show-bin-path)/MuslimNotch"
+  WIDGET_BIN="$(swift build -c $CONFIG --show-bin-path)/MuslimNotchWidgets"
 fi
 
 APP="build/Muslim Notch.app"
@@ -53,8 +59,25 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/MuslimNotch"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 cp -R Resources/Fonts Resources/Licenses Resources/quran-uthmani.json "$APP/Contents/Resources/"
+
+# Widget extension: prayer times and azkar widgets for the desktop / Notification Center.
+APPEX="$APP/Contents/PlugIns/MuslimNotchWidgets.appex"
+mkdir -p "$APPEX/Contents/MacOS" "$APPEX/Contents/Resources"
+# SwiftPM records the deployment target (14.0) as the SDK version in the binary, which
+# puts the widget into old-SDK compatibility behaviour in WidgetKit and SwiftUI. Record
+# the SDK it was really built with, as Xcode does.
+SDK_VERSION=$(xcrun --sdk "${SDKROOT:-macosx}" --show-sdk-version)
+vtool -set-build-version macos 14.0 "$SDK_VERSION" -replace \
+  -output "$APPEX/Contents/MacOS/MuslimNotchWidgets" "$WIDGET_BIN" 2>/dev/null
+cp Resources/Widgets/Info.plist "$APPEX/Contents/Info.plist"
+mkdir -p "$APPEX/Contents/Resources/Fonts"
+cp Resources/Fonts/Amiri-*.ttf "$APPEX/Contents/Resources/Fonts/"
+
 # Ad-hoc signature: required for SMAppService (Launch at Login) and a stable identity.
-codesign --force --deep --sign - "$APP" >/dev/null
+# The extension is signed first, with its sandbox entitlements; then the app (no
+# --deep, which would re-sign the extension without them).
+codesign --force --sign - --entitlements Resources/Widgets/Widgets.entitlements "$APPEX" >/dev/null
+codesign --force --sign - "$APP" >/dev/null
 echo "Built: $PWD/$APP"
 
 if [[ $DMG == 1 ]]; then
@@ -74,6 +97,9 @@ if [[ $INSTALL == 1 ]]; then
   rm -rf "/Applications/Muslim Azkar.app"           # replaced by Muslim Notch.app
   rm -rf "/Applications/Muslim Notch.app"
   cp -R "$APP" /Applications/
+  # The widget gallery keeps rendered previews across local builds (the version
+  # number does not change): drop them so the new widget code is what gets drawn.
+  rm -rf ~/Library/Containers/com.muslimnotch.app.widgets/Data/SystemData/com.apple.chrono/{snapshots,placeholders}
   APP="/Applications/Muslim Notch.app"
   echo "Installed: $APP"
 fi

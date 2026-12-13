@@ -17,6 +17,7 @@ final class AppEnvironment {
     /// SwiftUI's `openSettings` action, captured from the menu bar scene.
     @ObservationIgnored var openSettingsAction: OpenSettingsAction?
     @ObservationIgnored private var fallbackSettingsWindow: NSWindow?
+    @ObservationIgnored private let widgets = WidgetRefresher()
 
     init() {
         scheduler = ReminderScheduler(settings: settings)
@@ -38,6 +39,17 @@ final class AppEnvironment {
         prayerScheduler.onEvent = { [weak self] in self?.firePrayerAlert($0, manual: false) }
         prayerScheduler.start()
         if settings.respectFocus { SystemConditions.requestFocusAuthorizationIfNeeded() }
+        widgets.start()
+    }
+
+    /// Clicking a widget opens `muslimnotch://prayer` or `muslimnotch://azkar`.
+    func handle(url: URL) {
+        guard url.scheme == "muslimnotch" else { return }
+        switch url.host {
+        case "prayer": notch?.showPanel(tab: .prayer)
+        case "azkar": notch?.showPanel(tab: .azkar)
+        default: break
+        }
     }
 
     /// `manual` = the user asked for it from the menu: skip all the "stay quiet" checks.

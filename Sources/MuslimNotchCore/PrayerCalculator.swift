@@ -2,13 +2,13 @@ import Foundation
 import SwiftUI
 
 /// The five daily prayers plus sunrise (shown for reference, never alerted).
-enum Prayer: Int, CaseIterable, Identifiable, Codable {
+public enum Prayer: Int, CaseIterable, Identifiable, Codable {
     case fajr, sunrise, dhuhr, asr, maghrib, isha
-    var id: Int { rawValue }
+    public var id: Int { rawValue }
 
-    static let five: [Prayer] = [.fajr, .dhuhr, .asr, .maghrib, .isha]
+    public static let five: [Prayer] = [.fajr, .dhuhr, .asr, .maghrib, .isha]
 
-    func arabicName(on date: Date = Date(), calendar: Calendar = .current) -> String {
+    public func arabicName(on date: Date = Date(), calendar: Calendar = .current) -> String {
         switch self {
         case .fajr: "الفجر"
         case .sunrise: "الشروق"
@@ -20,7 +20,7 @@ enum Prayer: Int, CaseIterable, Identifiable, Codable {
         }
     }
 
-    var englishName: String {
+    public var englishName: String {
         switch self {
         case .fajr: "Fajr"
         case .sunrise: "Sunrise"
@@ -33,7 +33,7 @@ enum Prayer: Int, CaseIterable, Identifiable, Codable {
 
     /// Follows the sky through the day: cool at dawn, bright at midday, warm at sunset,
     /// cool again at night.
-    var color: Color {
+    public var color: Color {
         switch self {
         case .fajr: Color(hex: 0xA5B4FC)      // dawn lavender
         case .sunrise: Color(hex: 0xFFC48A)   // soft peach (settings list only)
@@ -46,7 +46,7 @@ enum Prayer: Int, CaseIterable, Identifiable, Codable {
 
     /// Fajr is before sunrise, so it gets a hazy sun rather than a rising one,
     /// keeping it clearly different from Maghrib's sun on the horizon.
-    var symbol: String {
+    public var symbol: String {
         switch self {
         case .fajr: "sun.haze.fill"
         case .sunrise: "sunrise.fill"
@@ -58,12 +58,12 @@ enum Prayer: Int, CaseIterable, Identifiable, Codable {
     }
 }
 
-enum CalculationMethod: String, CaseIterable, Identifiable, Codable {
+public enum CalculationMethod: String, CaseIterable, Identifiable, Codable {
     case muslimWorldLeague, egyptian, ummAlQura, karachi, isna, dubai, kuwait, qatar,
          singapore, turkey, jordan, morocco, france, russia
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var title: String {
+    public var title: String {
         switch self {
         case .muslimWorldLeague: "Muslim World League"
         case .egyptian: "Egyptian General Authority of Survey"
@@ -83,7 +83,7 @@ enum CalculationMethod: String, CaseIterable, Identifiable, Codable {
     }
 
     /// Fajr angle, and Isha as an angle or as fixed minutes after Maghrib.
-    var fajrAngle: Double {
+    public var fajrAngle: Double {
         switch self {
         case .muslimWorldLeague: 18
         case .egyptian: 19.5
@@ -102,9 +102,9 @@ enum CalculationMethod: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    enum Isha { case angle(Double), minutes(Double) }
+    public enum Isha { case angle(Double), minutes(Double) }
 
-    var isha: Isha {
+    public var isha: Isha {
         switch self {
         case .muslimWorldLeague: .angle(17)
         case .egyptian: .angle(17.5)
@@ -124,17 +124,17 @@ enum CalculationMethod: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-enum AsrMethod: String, CaseIterable, Identifiable, Codable {
+public enum AsrMethod: String, CaseIterable, Identifiable, Codable {
     case standard, hanafi
-    var id: String { rawValue }
-    var title: String { self == .standard ? "Standard (Shafi'i, Maliki, Hanbali)" : "Hanafi" }
-    var shadowFactor: Double { self == .standard ? 1 : 2 }
+    public var id: String { rawValue }
+    public var title: String { self == .standard ? "Standard (Shafi'i, Maliki, Hanbali)" : "Hanafi" }
+    public var shadowFactor: Double { self == .standard ? 1 : 2 }
 }
 
-enum HighLatitudeRule: String, CaseIterable, Identifiable, Codable {
+public enum HighLatitudeRule: String, CaseIterable, Identifiable, Codable {
     case angleBased, middleOfNight, seventhOfNight
-    var id: String { rawValue }
-    var title: String {
+    public var id: String { rawValue }
+    public var title: String {
         switch self {
         case .angleBased: "Angle-based"
         case .middleOfNight: "Middle of the night"
@@ -143,23 +143,33 @@ enum HighLatitudeRule: String, CaseIterable, Identifiable, Codable {
     }
 }
 
-struct PrayerParameters: Equatable {
-    var latitude: Double
-    var longitude: Double
-    var method: CalculationMethod
-    var asr: AsrMethod
-    var highLatitude: HighLatitudeRule
+public struct PrayerParameters: Equatable {
+    public var latitude: Double
+    public var longitude: Double
+    public var method: CalculationMethod
+    public var asr: AsrMethod
+    public var highLatitude: HighLatitudeRule
     /// Minutes added to each time, indexed by `Prayer.rawValue`.
-    var adjustments: [Int]
+    public var adjustments: [Int]
+
+    public init(latitude: Double, longitude: Double, method: CalculationMethod, asr: AsrMethod,
+                highLatitude: HighLatitudeRule, adjustments: [Int]) {
+        self.latitude = latitude
+        self.longitude = longitude
+        self.method = method
+        self.asr = asr
+        self.highLatitude = highLatitude
+        self.adjustments = adjustments
+    }
 }
 
 /// Astronomical prayer-time calculation (same model as PrayTimes.org / the `adhan`
 /// libraries): solar declination and equation of time from the Julian date, then the
 /// hour angle at which the sun reaches each prayer's altitude. Fully offline.
-enum PrayerCalculator {
+public enum PrayerCalculator {
 
     /// All six times for the local calendar day containing `date`.
-    static func times(for date: Date, _ p: PrayerParameters, calendar cal: Calendar = .current) -> [Prayer: Date] {
+    public static func times(for date: Date, _ p: PrayerParameters, calendar cal: Calendar = .current) -> [Prayer: Date] {
         let comps = cal.dateComponents([.year, .month, .day], from: date)
         let (y, m, d) = (comps.year!, comps.month!, comps.day!)
         let dayStart = cal.startOfDay(for: date)

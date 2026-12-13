@@ -1,13 +1,6 @@
 import Foundation
 import Observation
 
-struct Dhikr: Identifiable, Codable, Hashable {
-    var id = UUID()
-    var text: String
-    /// Optional tasbeeh target (e.g. 33 or 100). nil = no target.
-    var target: Int?
-}
-
 /// The user's azkar list plus today's tasbeeh counts. Persisted as JSON in UserDefaults.
 @Observable
 final class AzkarStore {

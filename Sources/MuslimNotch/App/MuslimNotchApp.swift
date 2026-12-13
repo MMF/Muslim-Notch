@@ -27,6 +27,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return AppEnvironment()
     }()
 
+    func application(_ application: NSApplication, open urls: [URL]) {
+        urls.forEach(env.handle(url:))
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // LSUIElement in Info.plist already hides the Dock icon; this also covers
         // running the bare binary (swift run) during development.

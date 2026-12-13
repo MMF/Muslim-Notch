@@ -9,11 +9,17 @@
 	<key>CFBundleName</key><string>Muslim Notch</string>
 	<key>CFBundleDisplayName</key><string>Muslim Notch</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
-	<key>CFBundleShortVersionString</key><string>1.0</string>
-	<key>CFBundleVersion</key><string>1</string>
+	<key>CFBundleShortVersionString</key><string>1.1</string>
+	<key>CFBundleVersion</key><string>2</string>
 	<key>LSMinimumSystemVersion</key><string>14.0</string>
 	<!-- Menu bar agent: no Dock icon, never appears in Cmd-Tab. -->
 	<key>LSUIElement</key><true/>
+	<!-- Clicking a widget opens muslimnotch://prayer or muslimnotch://azkar. -->
+	<key>CFBundleURLTypes</key>
+	<array><dict>
+		<key>CFBundleURLName</key><string>com.muslimnotch.app</string>
+		<key>CFBundleURLSchemes</key><array><string>muslimnotch</string></array>
+	</dict></array>
 	<key>NSHighResolutionCapable</key><true/>
 	<key>NSPrincipalClass</key><string>NSApplication</string>
 	<key>NSLocationUsageDescription</key><string>Muslim Notch uses your location only to calculate prayer times on this Mac.</string>
